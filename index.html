@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clase 20: Electricidad Domiciliaria</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        },
+        chtml: {
+          displayAlign: 'left'
+        }
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+            --secondary-color: #64748b; --success-color: #10b981; --success-light: #ecfdf5;
+            --danger-color: #ef4444; --danger-light: #fef2f2; --warning-color: #f59e0b;
+            --light-bg: #f1f5f9; --border-color: #cbd5e1; --text-color: #1e293b;
+            --white: #ffffff; --progress-color-start: #4f46e5; --progress-color-end: #10b981;
+        }
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body {
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center;
+            align-items: flex-start; min-height: 100vh;
+            background: linear-gradient(-45deg, #6d28d9, #4f46e5, #d946ef, #10b981);
+            background-size: 400% 400%; animation: moveGradient 20s ease infinite;
+            margin: 0; padding: 2em 1em;
+        }
+        .main-wrapper { width: 100%; max-width: 900px; position: relative; }
+        .card { background: var(--white); padding: 2.5em; border-radius: 16px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); animation: fadeIn 0.5s ease-out; }
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #category-selection-screen h2 { font-size: 2em; color: var(--primary-color); text-align: center; margin-top: 0; margin-bottom: 0.5em; }
+        #category-selection-screen .subtitle { text-align: center; color: var(--secondary-color); margin-bottom: 2em; font-size: 1.1em; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        #category-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em; margin-bottom: 2.5em; }
+        .category-item { background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5em; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .category-item:hover:not(.completed) { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(79,70,229,0.1); border-color: var(--primary-color); }
+        .category-item h3 { margin: 0 0 0.5em 0; color: var(--primary-dark); font-size: 1.25em; }
+        .category-item p { margin: 0; color: var(--secondary-color); font-size: 0.95em; line-height: 1.5; }
+        .category-item.completed { border-color: var(--success-color); background-color: var(--success-light); cursor: default; }
+        .category-item.completed:hover { transform: none; box-shadow: none; }
+        .category-item.completed::before { content: '✔'; font-weight: bold; position: absolute; top: 1em; right: 1.2em; color: var(--success-color); font-size: 1.5em; }
+        .category-item .progress-info { margin-top: 1em; font-weight: bold; color: var(--success-color); }
+        #overall-progress-container { margin-top: 2em; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2em;}
+        #overall-progress-container h3 { margin: 0 0 0.5em 0; color: var(--text-color); }
+        #overall-score { font-size: 1.2em; color: var(--secondary-color); }
+        #show-final-results-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--success-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; margin-top: 1em; }
+        #show-final-results-btn:hover { background-color: #059669; }
+
+        /* --- New Summary Card Styles --- */
+        #summary-container h2 { font-size: 1.8em; margin-top: 0; margin-bottom: 0.2em; color: var(--primary-color); }
+        #summary-container .subtitle { color: var(--secondary-color); margin-top: 0; margin-bottom: 2em; }
+        .summary-section { margin-bottom: 2.5em; }
+        .summary-section h3 { font-size: 1.2em; font-weight: 700; color: var(--text-color); margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 0.75em; }
+        .summary-key-concepts { line-height: 1.7; color: #374151; }
+        .summary-key-concepts p, .summary-key-concepts ul, .summary-key-concepts ol { margin-bottom: 1em; }
+        .summary-key-concepts ul, .summary-key-concepts ol { padding-left: 20px; }
+        .summary-key-concepts strong { color: var(--primary-dark); }
+        .summary-key-concepts mjx-container[display="true"] { background-color: rgba(79, 70, 229, 0.05); padding: 1em; border-radius: 8px; margin: 1em 0; }
+        .summary-tips-list { list-style: none; padding: 0; }
+        .summary-tips-list li { display: flex; align-items: flex-start; gap: 1em; margin-bottom: 1em; background-color: var(--primary-light); padding: 1em; border-radius: 8px; }
+        .summary-tips-list li::before { content: '💡'; font-size: 1.2em; line-height: 1.5; }
+        #summary-continue-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: block; width: 100%; }
+        #summary-continue-btn:hover { background-color: var(--primary-dark); transform: scale(1.02); }
+
+        /* --- Main Quiz & Final Screen Styles --- */
+        #quiz-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+        #problem-header { color: var(--text-color); font-weight: 600; font-size: 1.1em; }
+        #score-counter { color: var(--success-color); font-weight: 600; font-size: 1em; background-color: var(--success-light); padding: 5px 10px; border-radius: 8px; }
+        #progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 1.5em; height: 12px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--progress-color-start), var(--progress-color-end)); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); }
+        #question-container { font-size: 1.15em; line-height: 1.7; margin: 1em 0; color: var(--text-color); text-align: justify; }
+        #question-container table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        #question-container th, #question-container td { border: 1px solid var(--border-color); padding: 12px; text-align: center; }
+        #question-container th { background-color: var(--light-bg); font-weight: 600; }
+        #graph-container, .option-graph-canvas-container { width: 100%; max-width: 450px; margin: 1.5em auto; border-radius: 8px; overflow: hidden; }
+        #graph-container svg, #graph-container img, .option-graph-canvas-container svg, .option-graph-canvas-container img {max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);}
+        #options-container { margin-top: 1.5em; display: flex; flex-direction: column; gap: 0.75em; }
+        .option-button { display: flex; align-items: center; gap: 1em; width: 100%; padding: 14px 18px; font-size: 1.05em; text-align: left; background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .option-button:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-button .label { font-weight: bold; color: var(--primary-color); }
+        .option-button .value { flex-grow: 1; }
+        .option-button.correct { border-color: var(--success-color); background-color: var(--success-light); }
+        .option-button.correct .label { color: var(--success-color); }
+        .option-button.incorrect { border-color: var(--danger-color); background-color: var(--danger-light); }
+        .option-button.incorrect .label { color: var(--danger-color); }
+        .option-button.disabled { cursor: not-allowed; }
+        .options-grid-with-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+        .option-block-graph { padding: 1em; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; background-color: var(--white); }
+        .option-block-graph:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-block-graph.correct { border-color: var(--success-color)!important; background-color: var(--success-light); }
+        .option-block-graph.incorrect { border-color: var(--danger-color)!important; background-color: var(--danger-light); }
+        .option-block-graph .label { font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em; color: var(--primary-color); }
+        #feedback-container { margin-top: 1.5em; padding: 1.2em; border-radius: 12px; display: none; animation: slideDownFade 0.4s ease-out; line-height: 1.7; text-align: justify; }
+        #feedback-container.correct { background-color: var(--success-light); border-left: 5px solid var(--success-color); }
+        #feedback-container.incorrect { background-color: var(--danger-light); border-left: 5px solid var(--danger-color); }
+        #feedback-title { display: flex; align-items: center; font-size: 1.2em; font-weight: 700; margin-bottom: 0.5em; }
+        #feedback-title svg { width: 24px; height: 24px; margin-right: 8px; }
+        #feedback-container.correct #feedback-title { color: var(--success-color); }
+        #feedback-container.incorrect #feedback-title { color: var(--danger-color); }
+        #navigation-container { display: flex; justify-content: flex-end; margin-top: 2em; }
+        #next-button, .nav-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        #next-button { visibility: hidden; opacity: 0; }
+        #next-button.visible { visibility: visible; opacity: 1; }
+        #next-button:hover, .nav-btn:hover { background-color: var(--primary-dark); }
+        #final-screen { text-align: center; animation: fadeIn 0.5s ease-out; }
+        #final-screen h2 { font-size: 2.2em; color: var(--primary-color); font-weight: 700; }
+        #final-screen p { font-size: 1.2em; }
+        .highlight { color: var(--primary-color); font-weight: 700; }
+        @media (max-width: 680px) { .options-grid-with-graphs { grid-template-columns: 1fr; } #category-list { grid-template-columns: 1fr; }}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div id="category-selection-screen" class="card">
+            <h2>Clase 20: Electricidad Domiciliaria</h2>
+            <p class="subtitle">Selecciona un tema para comenzar. Cada sección se enfoca en una habilidad clave. ¡Completa todas las secciones para demostrar tu maestría!</p>
+            <ul id="category-list"></ul>
+            <div id="overall-progress-container" class="hidden">
+                <h3>Progreso General</h3>
+                <p id="overall-score"></p>
+                <button id="show-final-results-btn" class="nav-btn hidden">Ver Resumen Final</button>
+            </div>
+        </div>
+
+        <div id="quiz-wrapper" class="hidden">
+            <div id="summary-container" class="card hidden">
+                <h2 id="summary-title"></h2>
+                <p class="subtitle">Prepárate para la siguiente sección.</p>
+
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-book-open" style="color: var(--primary-dark);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                      Conceptos Clave y Fórmulas
+                    </h3>
+                    <div id="summary-key-concepts" class="summary-key-concepts"></div>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-zap" style="color: var(--warning-color);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consejos para esta Sección
+                    </h3>
+                    <ul id="summary-tips-list" class="summary-tips-list"></ul>
+                </div>
+                
+                <button id="summary-continue-btn">Comenzar Problemas</button>
+            </div>
+
+            <div id="quiz-container" class="hidden card">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="quiz-header-bar">
+                    <div id="problem-header"></div>
+                    <div id="score-counter"></div>
+                </div>
+                <div id="question-container"></div>
+                <div id="graph-container"></div>
+                <div id="options-container"></div>
+                <div id="feedback-container"></div>
+                <div id="navigation-container"><button id="next-button">Siguiente →</button></div>
+            </div>
+
+            <div id="final-screen" class="hidden card">
+                <h2 id="final-title"></h2>
+                <p id="final-message"></p>
+                <p id="final-score" style="font-size: 2.5em; font-weight: bold; margin: 0.5em 0;"></p>
+                <p id="final-percentage" style="font-size: 1.5em;"></p>
+                <button id="back-to-menu-btn" class="nav-btn">Volver al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        setTimeout(() => window.MathJax.typesetPromise(), 0);
+      }
+    }
+
+    function renderDiagram(diagram) {
+        if (!diagram) return '';
+        if (diagram.type === 'raster') {
+            return `<img src="${diagram.src}" alt="Diagrama" style="max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;" />`;
+        }
+        return '';
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const icons = {
+            check: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`,
+            x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        };
+        const summaries = {
+  "ai-cat-1757280606562-0": {
+    "title": "Fundamentos de Potencia y Energía Eléctrica",
+    "key_concepts_html": "<p>Esta sección se enfoca en los conceptos esenciales de <strong>potencia eléctrica (\\(P\\))</strong> y <strong>energía eléctrica (\\(E\\))</strong>, fundamentales para entender el consumo de los aparatos domésticos. Para dominar esta área, es crucial comprender las siguientes relaciones y conceptos:</p><ul><li><strong>Potencia (\\(P\\)):</strong> Se mide en vatios (\\(W\\)) o kilovatios (\\(kW\\)). Representa la tasa a la que se consume o produce energía. La relación clave es \\(P = \\frac{E}{t}\\), donde \\(E\\) es la energía y \\(t\\) es el tiempo.</li><li><strong>Energía (\\(E\\)):</strong> Se mide en julios (\\(J\\)) en el Sistema Internacional, pero en el ámbito doméstico es común usar kilovatios-hora (\\(kWh\\)). Se calcula como \\(E = P \\times t\\).</li><li><strong>Costos de Consumo:</strong> El costo de la energía se calcula multiplicando la energía total consumida (en \\(kWh\\)) por la tarifa por unidad de energía (por ejemplo, \\(\\frac{$100}{kWh}\\) . Asegúrese de convertir todas las unidades a las adecuadas para el cálculo.</li><li><strong>Interpretación de Etiquetas:</strong> Las etiquetas de los aparatos proporcionan información vital como el voltaje (\\(V\\)), la corriente (\\(I\\)) y la potencia (\\(P\\)). Recuerde que \\(1 \\text{ kW} = 1000 \\text{ W}\\) y que \\(1 \\text{ Wh} = 3600 \\text{ J}\\).</li></ul><p>Estos principios le permitirán no solo resolver problemas de cálculo, sino también tomar decisiones informadas sobre el uso de energía en el hogar.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1757280606562-1": {
+    "title": "Seguridad y Componentes de Circuitos",
+    "key_concepts_html": "<p>Esta sección aborda los dispositivos clave de seguridad en una instalación eléctrica domiciliaria, esenciales para proteger tanto la infraestructura como a las personas. Los conceptos fundamentales a dominar incluyen:</p><ul><li><strong>Interruptor Automático (Disyuntor):</strong> También conocido como disyuntor, es un dispositivo electromecánico que protege los circuitos eléctricos de daños causados por sobrecarga o cortocircuito. Se interrumpe automáticamente la corriente cuando detecta un exceso de corriente, previniendo así el sobrecalentamiento de los cables y el riesgo de incendio.</li><li><strong>Interruptor Diferencial (Dispositivo de Corriente Residual - RCD):</strong> Este dispositivo está diseñado para proteger a las personas contra las descargas eléctricas. Funciona detectando pequeñas diferencias de corriente entre el conductor de fase y el neutro. Si esta diferencia supera un umbral establecido (indicando una fuga de corriente a tierra, posiblemente a través de una persona), el interruptor se dispara, interrumpiendo el circuito y evitando la electrocución.</li><li><strong>Sobrecargas y Cortocircuitos:</strong> Es importante diferenciar que las sobrecargas ocurren cuando se conectan demasiados aparatos a un circuito, superando su capacidad de corriente, mientras que los cortocircuitos son conexiones de muy baja resistencia que permiten el flujo de corrientes extremadamente altas. Ambos son peligrosos y son mitigados por el interruptor automático.</li></ul><p>Comprender el rol específico de cada uno de estos componentes es vital para garantizar la seguridad eléctrica en el hogar.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1757280606562-2": {
+    "title": "Eficiencia y Resistencia en Artefactos",
+    "key_concepts_html": "<p>Esta sección profundiza en la <strong>eficiencia energética</strong> de los artefactos y su relación con la <strong>resistencia eléctrica</strong>. Para abordar estos problemas, es esencial comprender:</p><ul><li><strong>Eficiencia (\\(\\eta\\)):</strong> Se define como la relación entre la energía útil obtenida y la energía total suministrada, usualmente expresada en porcentaje. \\(\\eta = \\frac{\\text{Energía útil}}{\\text{Energía consumida}} \\times 100\\%\\). Un artefacto más eficiente convierte una mayor proporción de la energía consumida en el trabajo deseado y tiene menos pérdidas (generalmente en forma de calor o sonido no deseado).</li><li><strong>Relación Potencia-Resistencia:</strong> Para aparatos conectados a un voltaje constante (\\(V\\)), la potencia consumida (\\(P\\)) se relaciona con la resistencia aparente (\\(R\\)) mediante la fórmula \\(P = \\frac{V^2}{R}\\). Esto implica que un aparato con mayor potencia (mayor consumo) tiene una menor resistencia, y viceversa.</li><li><strong>Pérdidas de Energía:</strong> Las pérdidas de energía son la diferencia entre la energía consumida y la energía útil (\\(\\text{Pérdidas} = \\text{Energía consumida} - \\text{Energía útil}\\)). Estas pérdidas a menudo se disipan como calor.</li></ul><p>Estos conceptos son cruciales para entender cómo optimizar el consumo eléctrico y seleccionar aparatos más sostenibles.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1757280606562-3": {
+    "title": "Análisis Avanzado de Circuitos y Carga",
+    "key_concepts_html": "<p>Esta sección final integra múltiples conceptos para resolver problemas complejos de electricidad domiciliaria, exigiendo la aplicación combinada de principios físicos. Los temas clave incluyen:</p><ul><li><strong>Trabajo Mecánico y Energía Eléctrica:</strong> Para levantar una carga, se realiza un trabajo mecánico (\\(W = F \\times d = mgh\\)). Si un aparato eléctrico realiza este trabajo, la energía eléctrica suministrada debe ser mayor debido a la eficiencia del aparato (\\(E_{suministrada} = \\frac{E_{útil}}{\\eta}\\)). Recuerde que \\(g\\) es la aceleración de la gravedad (\\(\\approx 9,8 \\text{ m/s}^2\\) o \\(10 \\text{ m/s}^2\\) si se especifica).</li><li><strong>Cálculo de Corriente Total:</strong> En un circuito domiciliario, los aparatos se conectan en paralelo. La potencia total consumida es la suma de las potencias individuales (\\(P_{total} = \\sum P_i\\)). La corriente total (\\(I_{total}\\)) se calcula utilizando la ley de potencia (\\(P = V \\times I\\)), por lo que \\(I_{total} = \\frac{P_{total}}{V}\\).</li><li><strong>Capacidad del Interruptor Automático:</strong> El interruptor automático tiene una corriente nominal máxima que puede soportar. Si la corriente total demandada por los aparatos conectados excede esta capacidad, el interruptor se disparará para proteger el circuito. Es fundamental que la corriente total de los aparatos no supere la capacidad del interruptor automático.</li><li><strong>Inducción Electromagnética:</strong> Este principio es fundamental en la generación de energía eléctrica. Implica que un campo magnético cambiante produce una corriente eléctrica (o viceversa). Muchas centrales eléctricas (nucleares, eólicas, hidroeléctricas, geotérmicas, térmicas) utilizan generadores que funcionan bajo este principio. Las centrales solares fotovoltaicas, en cambio, utilizan el efecto fotoeléctrico, no la inducción.</li></ul><p>Dominar estos conceptos permite evaluar escenarios complejos y asegurar instalaciones eléctricas seguras y eficientes.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  }
+};
+        const allProblemsData = [
+  {
+    "text": "En la figura original se muestra la etiqueta de un aparato industrial, donde se informa, entre otras cosas Voltaje (\\(380 \\text{ V}\\)), Corriente (\\(9 \\text{ A}\\)) y Potencia (\\(3,25 \\text{ kW}\\)). ¿Cuál de las siguientes afirmaciones es incorrecta?",
+    "options": [
+      {
+        "text": "Si no se conoce el tiempo en que el aparato está conectado no se puede conocer el consumo de energía."
+      },
+      {
+        "text": "Con la información en la figura es posible inferir la resistencia aparente del aparato."
+      },
+      {
+        "text": "La energía que consume el aparato es de \\(3,25 \\text{ J}\\) en un segundo."
+      },
+      {
+        "text": "Por el aparato circulan \\(9 \\text{ C}\\) de carga por segundo."
+      },
+      {
+        "text": "C y D son incorrectas."
+      }
+    ],
+    "correct": 2,
+    "explanation": "La potencia de \\(3,25 \\text{ kW}\\) significa que el aparato consume \\(3,25 \\text{ kJ}\\) (o \\(3250 \\text{ J}\\)) por segundo, no \\(3,25 \\text{ J}\\) por segundo. Por lo tanto, la afirmación C es incorrecta. Las otras afirmaciones son correctas: la energía es potencia por tiempo; la resistencia aparente se puede calcular con \\(P = V^2/R\\) o \\(R = V/I\\); y una corriente de \\(9 \\text{ A}\\) significa \\(9 \\text{ C}\\) de carga por segundo (\\(I = Q/t\\)).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "2",
+    "internalId": "q-1757280606562-0.7757099956550371",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1757281494879-kct5f478zfm-Screenshot_20250907_183531.png",
+      "filename": "Screenshot_20250907_183531.png"
+    },
+    "id": "q-ai-cat-1757280606562-0-0"
+  },
+  {
+    "text": "La figura original muestra una tabla con la potencia de diferentes aparatos eléctricos (Microondas: \\(900 \\text{ W}\\), Televisor: \\(150 \\text{ W}\\), Lavavajillas: \\(1500 \\text{ W}\\), Lavadora: \\(1500 \\text{ W}\\)). ¿Cuál de las siguientes afirmaciones son correctas?<ul><li>I. El televisor es más eficiente que la calefacción eléctrica.</li><li>II. En una hora el Microondas consume lo mismo que el televisor en \\(6\\) horas.</li><li>III. El lavavajillas y la lavadora tienen la misma eficiencia pues su gasto energético es el mismo.</li></ul>",
+    "options": [
+      {
+        "text": "Solo I"
+      },
+      {
+        "text": "Solo II"
+      },
+      {
+        "text": "Solo III"
+      },
+      {
+        "text": "Solo I y III"
+      },
+      {
+        "text": "Solo II y III"
+      }
+    ],
+    "correct": 1,
+    "explanation": "La afirmación II es correcta: el microondas consume \\(900 \\text{ W} \\times 1 \\text{ h} = 900 \\text{ Wh}\\). El televisor consume \\(150 \\text{ W} \\times 6 \\text{ h} = 900 \\text{ Wh}\\). La afirmación I no se puede verificar sin la potencia de la calefacción eléctrica. La afirmación III es incorrecta; la eficiencia no solo depende del gasto energético total, sino de la proporción de energía útil vs. energía total consumida.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "3",
+    "internalId": "q-1757280606562-0.5386553358533477",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1757281494879-9cckwa3rihf-Screenshot_20250907_183645.png",
+      "filename": "Screenshot_20250907_183645.png"
+    },
+    "id": "q-ai-cat-1757280606562-0-1"
+  },
+  {
+    "text": "Un estudiante utiliza el televisor una hora al día. Con la tabla del ejercicio de la pregunta anterior (Potencia Televisor: \\(150 \\text{ W}\\)) y una tarifa de $100 /kWh el kilovatio hora y un mes de \\(30 \\text{ días}\\). ¿Cuánto cuesta la energía consumida por el televisor?",
+    "options": [
+      {
+        "text": "\\(450 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(4.500 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(1.500 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(45.000 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(15.000 \\text{ \\$}\\)."
+      }
+    ],
+    "correct": 0,
+    "explanation": "Primero, calculamos la energía consumida por día: \\(E_{diaria} = 150 \\text{ W} \\times 1 \\text{ h} = 0,150 \\text{ kWh}\\). Luego, la energía mensual: \\(E_{mensual} = 0,150 \\text{ kWh/día} \\times 30 \\text{ días} = 4,5 \\text{ kWh}\\). Finalmente, el costo mensual: \\(\\text{Costo} = 4,5 \\text{ kWh} \\times  $100/kWh = $450 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "4",
+    "internalId": "q-1757280606562-0.6276000703312052",
+    "id": "q-ai-cat-1757280606562-0-2"
+  },
+  {
+    "text": "Un televisor de \\(43\\) pulgadas, consume \\(180 \\text{ W}\\) de potencia. Si se utiliza \\(3 \\text{ horas}\\) al día por \\(25\\) de los \\(31 \\text{ días}\\) del mes. ¿Cuál es el costo mensual en energía? (Precio energía $180/kWh)",
+    "options": [
+      {
+        "text": "\\(1.500 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(24.400 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(2.430 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(24.300 \\text{ \\$}\\)."
+      },
+      {
+        "text": "\\(5.200 \\text{ \\$}\\)."
+      }
+    ],
+    "correct": 2,
+    "explanation": "La energía consumida por día es \\(E_{diaria} = 180 \\text{ W} \\times 3 \\text{ h} = 540 \\text{ Wh} = 0,540 \\text{ kWh}\\). Para los \\(25 \\text{ días}\\) de uso, la energía total es \\(E_{mensual} = 0,540 \\text{ kWh/día} \\times 25 \\text{ días} = 13,5 \\text{ kWh}\\). El costo mensual es entonces \\(\\text{Costo} = 13,5 \\text{ kWh} \\times $180/kWh = $2.430 \\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "7",
+    "internalId": "q-1757280606562-0.6375306501616937",
+    "id": "q-ai-cat-1757280606562-0-3"
+  },
+  {
+    "text": "Con respecto al interruptor automático es correcto decir:<ul><li>I. Disminuye las posibilidades de electrocución de las personas.</li><li>II. Se corta cuando detecta una diferencia de corriente especificada por el fabricante.</li><li>III. Disminuye las posibilidades de incendio en los circuitos</li></ul>",
+    "options": [
+      {
+        "text": "Solo I"
+      },
+      {
+        "text": "Solo II"
+      },
+      {
+        "text": "Solo III"
+      },
+      {
+        "text": "Solo I y III"
+      },
+      {
+        "text": "Solo II y III"
+      }
+    ],
+    "correct": 3,
+    "explanation": "El interruptor automático (disyuntor) protege el circuito de sobrecargas y cortocircuitos, lo que reduce significativamente el riesgo de sobrecalentamiento y, consecuentemente, de incendios (III). Aunque indirectamente puede disminuir el riesgo de electrocución al cortar la energía en fallas graves, su función principal no es la protección directa de personas como el interruptor diferencial. La afirmación II describe el funcionamiento del interruptor diferencial, no del automático.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "1",
+    "internalId": "q-1757280606562-0.048966911618652076",
+    "id": "q-ai-cat-1757280606562-1-0"
+  },
+  {
+    "text": "Con respecto al interruptor diferencial es correcto afirmar que:",
+    "options": [
+      {
+        "text": "Evita cortocircuitos"
+      },
+      {
+        "text": "Evita riesgos de electrocución."
+      },
+      {
+        "text": "Evita sobrecargas del sistema."
+      },
+      {
+        "text": "Se corta cuando existe diferencia entre los electrones que entran y salen."
+      },
+      {
+        "text": "B y D son correctas."
+      }
+    ],
+    "correct": 4,
+    "explanation": "El interruptor diferencial detecta fugas de corriente a tierra, es decir, una diferencia entre la corriente que entra y la que sale del circuito (D). Al detectar esta fuga, interrumpe el suministro eléctrico para prevenir descargas, evitando así riesgos de electrocución (B). No está diseñado para evitar cortocircuitos o sobrecargas, esas son funciones del interruptor automático.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "5",
+    "internalId": "q-1757280606562-0.635668972104357",
+    "id": "q-ai-cat-1757280606562-1-1"
+  },
+  {
+    "text": "Si conecto muchos aparatos eléctricos a una zapatilla puede ocurrir que:",
+    "options": [
+      {
+        "text": "Baje el diferencial producto que estarán pasando demasiados electrones que no vuelven al circuito."
+      },
+      {
+        "text": "Puede cortarse a luz aún si el circuito no consta de interruptores automáticos."
+      },
+      {
+        "text": "Si el interruptor automático está en mal estado podría existir sobrecalentamiento del circuito e incluso riesgo de incendio."
+      },
+      {
+        "text": "Si el interruptor diferencial está en mal estado podría existir sobrecalentamiento del circuito e incluso riesgo de incendio."
+      },
+      {
+        "text": "Existe principalmente riesgo que los aparatos eléctricos no funcionen adecuadamente."
+      }
+    ],
+    "correct": 2,
+    "explanation": "Conectar muchos aparatos a una zapatilla puede causar una sobrecarga en el circuito, excediendo la corriente para la cual fue diseñado. Si el interruptor automático (disyuntor) está defectuoso y no se dispara, la corriente excesiva provocará un sobrecalentamiento de los cables, lo que puede derivar en un incendio. El interruptor diferencial no protege contra sobrecargas, sino contra fugas de corriente.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "6",
+    "internalId": "q-1757280606562-0.8423536197801926",
+    "id": "q-ai-cat-1757280606562-1-2"
+  },
+  {
+    "text": "¿Qué significa que un artefacto “A” tenga mayor eficiencia que un artefacto “B”?<ul><li>I. El consumo energético del artefacto “A” es menor que del equipo “B”</li><li>II. El artefacto “A” tiene menos pérdidas de energía que el equipo “B”</li><li>III. El artefacto “A” tiene mayor proporción de energía utilizada v/s energía consumida que el artefacto \"B\"</li></ul>",
+    "options": [
+      {
+        "text": "Solo I."
+      },
+      {
+        "text": "Solo II."
+      },
+      {
+        "text": "Solo III."
+      },
+      {
+        "text": "Solo II y III."
+      },
+      {
+        "text": "I, II y III."
+      }
+    ],
+    "correct": 3,
+    "explanation": "La eficiencia se define como la relación entre la energía útil y la energía consumida. Un artefacto con mayor eficiencia tiene menos pérdidas de energía (II) y, por lo tanto, una mayor proporción de la energía consumida se convierte en energía útil (III). La afirmación I no es necesariamente cierta, ya que un artefacto más eficiente podría tener un mayor consumo total si realiza una tarea más grande o se usa por más tiempo.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "8",
+    "internalId": "q-1757280606562-0.07339366706351291",
+    "id": "q-ai-cat-1757280606562-2-0"
+  },
+  {
+    "text": "¿Cuál de las siguientes afirmaciones es verdadera?:",
+    "options": [
+      {
+        "text": "Un aparato eléctrico que consume menos energía que otro aparato eléctrico debe tener una eficiencia mayor."
+      },
+      {
+        "text": "Un generador eléctrico, al ser capaz de producir energía tiene una eficiencia mayor al \\(100\\%\\)."
+      },
+      {
+        "text": "Un aparato con mayor eficiencia tendrá una menor porción de energía perdida pero no un menor consumo."
+      },
+      {
+        "text": "B y C son correctas."
+      },
+      {
+        "text": "Ninguna de las anteriores."
+      }
+    ],
+    "correct": 2,
+    "explanation": "La afirmación A es incorrecta porque la eficiencia es una proporción y no directamente el consumo total. La afirmación B es incorrecta debido al principio de conservación de la energía, la eficiencia nunca puede superar el \\(100\\%\\). La afirmación C es correcta: mayor eficiencia implica que una mayor parte de la energía consumida se convierte en trabajo útil, minimizando las pérdidas, pero el consumo total dependerá de la potencia del aparato y el tiempo de uso.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "10",
+    "internalId": "q-1757280606562-0.5574629912275323",
+    "id": "q-ai-cat-1757280606562-2-1"
+  },
+  {
+    "text": "¿Cuál de las siguientes afirmaciones es correcta?:",
+    "options": [
+      {
+        "text": "Un aparato con un menor consumo tendrá una menor resistencia aparente que uno de mayor consumo."
+      },
+      {
+        "text": "Un aparato con un mayor consumo tendrá una menor resistencia aparente que uno de menor consumo."
+      },
+      {
+        "text": "Un aparato con una mayor resistencia aparente tendrá una mayor eficiencia que uno de menor resistencia."
+      },
+      {
+        "text": "Un aparato con una menor resistencia aparente tendrá una menor eficiencia que uno de menor resistencia."
+      },
+      {
+        "text": "Ninguna de las anteriores."
+      }
+    ],
+    "correct": 1,
+    "explanation": "Considerando un voltaje constante (\\(V\\)) en la red eléctrica, la potencia (\\(P\\)) se relaciona con la resistencia (\\(R\\)) mediante la fórmula \\(P = V^2/R\\). De esta relación se deduce que, a mayor potencia (consumo), menor debe ser la resistencia aparente del aparato. Por lo tanto, un aparato con un mayor consumo tendrá una menor resistencia aparente.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "11",
+    "internalId": "q-1757280606562-0.18475521547978824",
+    "id": "q-ai-cat-1757280606562-2-2"
+  },
+  {
+    "text": "Una aspiradora de una potencia de \\(300 \\text{ W}\\) es conectada a la corriente. Se sabe que este aparato tiene una eficiencia del \\(60\\%\\), pues pierde parte de la energía suministrada en calor. ¿Cuánta energía habrá perdido en un minuto de uso?",
+    "options": [
+      {
+        "text": "\\(7.200 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(10.800 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(180 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(120 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(900 \\text{ J}\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Si la aspiradora tiene una eficiencia del \\(60\\%\\), significa que pierde el \\(100\\% - 60\\% = 40\\%\\) de la energía suministrada. La potencia perdida es \\(P_{perdida} = 300 \\text{ W} \\times 0,40 = 120 \\text{ W}\\). En un minuto (\\(60 \\text{ s}\\)), la energía perdida será \\(E_{perdida} = P_{perdida} \\times t = 120 \\text{ W} \\times 60 \\text{ s} = 7200 \\text{ J}\\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "12",
+    "internalId": "q-1757280606562-0.14046348365583172",
+    "id": "q-ai-cat-1757280606562-2-3"
+  },
+  {
+    "text": "Un montacargas eléctrico quiere ser utilizado para levantar una carga de \\(150 \\text{ kg}\\) a una altura de \\(2 \\text{ metros}\\). Asumiendo que la eficiencia del aparato es de \\(40\\%\\) ¿Cuánta energía eléctrica se le debe suministrar para que este complete la tarea? (Considere \\(g \\approx 10 \\text{ m/s}^2\\))",
+    "options": [
+      {
+        "text": "\\(3.000 \\text{ J}\\)."
+      },
+      {
+        "text": "\\(1.200 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(1.800 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(5.000 \\text{ J}\\)"
+      },
+      {
+        "text": "\\(7.500 \\text{ J}\\)"
+      }
+    ],
+    "correct": 4,
+    "explanation": "Primero, calculamos la energía útil (trabajo) necesaria para levantar la carga: \\(E_{util} = mgh = 150 \\text{ kg} \\times 10 \\text{ m/s}^2 \\times 2 \\text{ m} = 3000 \\text{ J}\\). Dado que la eficiencia (\\(\\eta\\)) es del \\(40\\%\\) (\\(0,40\\)), la energía eléctrica que se debe suministrar es \\(E_{suministrada} = \\frac{E_{util}}{\\eta} = \\frac{3000 \\text{ J}}{0,40} = 7500 \\text{ J}\\).",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "13",
+    "internalId": "q-1757280606562-0.9154167709275239",
+    "id": "q-ai-cat-1757280606562-3-0"
+  },
+  {
+    "text": "Pedro debe instalar un interruptor automático para un circuito domiciliario donde se va a conectar simultáneamente un televisor, un microondas y un horno eléctrico. Estos aparatos eléctricos tienen potencias de \\(200 \\text{ W}\\), \\(900 \\text{ W}\\) y \\(1200 \\text{ W}\\) respectivamente. Si el voltaje de la red eléctrica son \\(200 \\text{ V}\\), ¿qué corriente debe dejar pasar el interruptor sin cortarse?",
+    "options": [
+      {
+        "text": "\\(2.250 \\text{ A}\\)."
+      },
+      {
+        "text": "\\(115 \\text{ A}\\)."
+      },
+      {
+        "text": "\\(200 \\text{ A}\\)."
+      },
+      {
+        "text": "\\(11,5 \\text{ A}\\)."
+      },
+      {
+        "text": "No se puede determinar."
+      }
+    ],
+    "correct": 3,
+    "explanation": "Primero, calculamos la potencia total consumida por todos los aparatos: \\(P_{total} = 200 \\text{ W} + 900 \\text{ W} + 1200 \\text{ W} = 2300 \\text{ W}\\). Utilizando la fórmula de potencia \\(P = V \\times I\\), podemos despejar la corriente total: \\(I_{total} = \\frac{P_{total}}{V} = \\frac{2300 \\text{ W}}{200 \\text{ V}} = 11,5 \\text{ A}\\). El interruptor automático debe soportar al menos esta corriente.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "14",
+    "internalId": "q-1757280606562-0.8791965593088946",
+    "id": "q-ai-cat-1757280606562-3-1"
+  },
+  {
+    "text": "En la misma situación de la pregunta anterior, si se conecta un automático de \\(15 \\text{ A}\\), ¿cuál de las siguientes afirmaciones son correctas para esta situación?<ul><li>I. Si se conecta el televisor no se cortará nunca el automático.</li><li>II. A lo más se podría conectar el televisor junto con el horno eléctrico.</li><li>III. Se pueden conectar todos los aparatos simultáneamente.</li></ul>",
+    "options": [
+      {
+        "text": "Solo I"
+      },
+      {
+        "text": "Solo I y II"
+      },
+      {
+        "text": "Solo III"
+      },
+      {
+        "text": "Solo I y III"
+      },
+      {
+        "text": "Solo II y III"
+      }
+    ],
+    "correct": 3,
+    "explanation": "Calculamos las corrientes para cada escenario con \\(V = 200 \\text{ V}\\):<br/>I. Corriente del televisor: \\(I_{TV} = \\frac{200 \\text{ W}}{200 \\text{ V}} = 1 \\text{ A}\\). Como \\(1 \\text{ A} < 15 \\text{ A}\\), la afirmación I es correcta.<br/>II. Corriente del televisor y horno: \\(I_{TV+Horno} = \\frac{200 \\text{ W} + 1200 \\text{ W}}{200 \\text{ V}} = \\frac{1400 \\text{ W}}{200 \\text{ V}} = 7 \\text{ A}\\). Como \\(7 \\text{ A} < 15 \\text{ A}\\), esta combinación es posible. Sin embargo, la frase 'a lo más' es incorrecta, ya que también se pueden conectar todos los aparatos simultáneamente como se verá en III.<br/>III. Corriente de todos los aparatos: \\(I_{total} = \\frac{2300 \\text{ W}}{200 \\text{ V}} = 11,5 \\text{ A}\\). Como \\(11,5 \\text{ A} < 15 \\text{ A}\\), la afirmación III es correcta. Por lo tanto, I y III son correctas.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "15",
+    "internalId": "q-1757280606562-0.5149587927797357",
+    "id": "q-ai-cat-1757280606562-3-2"
+  },
+  {
+    "text": "Cuál de las siguientes formas de producir energía eléctrica utilizan la inducción electromagnética.<ul><li>I. La energía Nuclear.</li><li>II. La energía Solar.</li><li>III. La energía eólica.</li></ul>",
+    "options": [
+      {
+        "text": "Sólo I."
+      },
+      {
+        "text": "Sólo II."
+      },
+      {
+        "text": "Sólo II y III."
+      },
+      {
+        "text": "Sólo I y III."
+      },
+      {
+        "text": "Todas las anteriores."
+      }
+    ],
+    "correct": 3,
+    "explanation": "La inducción electromagnética es el principio de funcionamiento de los generadores eléctricos. Las centrales nucleares (I) utilizan el calor para generar vapor que mueve turbinas, las cuales a su vez activan generadores. Las centrales eólicas (III) usan el viento para mover las palas de los aerogeneradores, que también giran generadores. La energía solar (II) fotovoltaica convierte la luz directamente en electricidad mediante el efecto fotoeléctrico, sin usar inducción electromagnética. Por lo tanto, solo I y III son correctas.",
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "9",
+    "internalId": "q-1757280606562-0.4227761716252626",
+    "id": "q-ai-cat-1757280606562-3-3"
+  }
+];
+        const categories = [
+  {
+    "id": "ai-cat-1757280606562-0",
+    "title": "Fundamentos de Potencia y Energía Eléctrica",
+    "description": "<p>Esta sección se enfoca en los conceptos esenciales de <strong>potencia eléctrica (\\(P\\))</strong> y <strong>energía eléctrica (\\(E\\))</strong>, fundamentales para entender el consumo de los aparatos domésticos. Para dominar esta área, es crucial comprender las siguientes relaciones y conceptos:</p><ul><li><strong>Potencia (\\(P\\)):</strong> Se mide en vatios (\\(W\\)) o kilovatios (\\(kW\\)). Representa la tasa a la que se consume o produce energía. La relación clave es \\(P = \\frac{E}{t}\\), donde \\(E\\) es la energía y \\(t\\) es el tiempo.</li><li><strong>Energía (\\(E\\)):</strong> Se mide en julios (\\(J\\)) en el Sistema Internacional, pero en el ámbito doméstico es común usar kilovatios-hora (\\(kWh\\)). Se calcula como \\(E = P \\times t\\).</li><li><strong>Costos de Consumo:</strong> El costo de la energía se calcula multiplicando la energía total consumida (en \\(kWh\\)) por la tarifa por unidad de energía (por ejemplo, \\(\\frac{$100}{kWh}\\) . Asegúrese de convertir todas las unidades a las adecuadas para el cálculo.</li><li><strong>Interpretación de Etiquetas:</strong> Las etiquetas de los aparatos proporcionan información vital como el voltaje (\\(V\\)), la corriente (\\(I\\)) y la potencia (\\(P\\)). Recuerde que \\(1 \\text{ kW} = 1000 \\text{ W}\\) y que \\(1 \\text{ Wh} = 3600 \\text{ J}\\).</li></ul><p>Estos principios le permitirán no solo resolver problemas de cálculo, sino también tomar decisiones informadas sobre el uso de energía en el hogar.</p>",
+    "summaryKey": "ai-cat-1757280606562-0",
+    "problem_ids": [
+      "q-ai-cat-1757280606562-0-0",
+      "q-ai-cat-1757280606562-0-1",
+      "q-ai-cat-1757280606562-0-2",
+      "q-ai-cat-1757280606562-0-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1757280606562-1",
+    "title": "Seguridad y Componentes de Circuitos",
+    "description": "<p>Esta sección aborda los dispositivos clave de seguridad en una instalación eléctrica domiciliaria, esenciales para proteger tanto la infraestructura como a las personas. Los conceptos fundamentales a dominar incluyen:</p><ul><li><strong>Interruptor Automático (Disyuntor):</strong> También conocido como disyuntor, es un dispositivo electromecánico que protege los circuitos eléctricos de daños causados por sobrecarga o cortocircuito. Se interrumpe automáticamente la corriente cuando detecta un exceso de corriente, previniendo así el sobrecalentamiento de los cables y el riesgo de incendio.</li><li><strong>Interruptor Diferencial (Dispositivo de Corriente Residual - RCD):</strong> Este dispositivo está diseñado para proteger a las personas contra las descargas eléctricas. Funciona detectando pequeñas diferencias de corriente entre el conductor de fase y el neutro. Si esta diferencia supera un umbral establecido (indicando una fuga de corriente a tierra, posiblemente a través de una persona), el interruptor se dispara, interrumpiendo el circuito y evitando la electrocución.</li><li><strong>Sobrecargas y Cortocircuitos:</strong> Es importante diferenciar que las sobrecargas ocurren cuando se conectan demasiados aparatos a un circuito, superando su capacidad de corriente, mientras que los cortocircuitos son conexiones de muy baja resistencia que permiten el flujo de corrientes extremadamente altas. Ambos son peligrosos y son mitigados por el interruptor automático.</li></ul><p>Comprender el rol específico de cada uno de estos componentes es vital para garantizar la seguridad eléctrica en el hogar.</p>",
+    "summaryKey": "ai-cat-1757280606562-1",
+    "problem_ids": [
+      "q-ai-cat-1757280606562-1-0",
+      "q-ai-cat-1757280606562-1-1",
+      "q-ai-cat-1757280606562-1-2"
+    ]
+  },
+  {
+    "id": "ai-cat-1757280606562-2",
+    "title": "Eficiencia y Resistencia en Artefactos",
+    "description": "<p>Esta sección profundiza en la <strong>eficiencia energética</strong> de los artefactos y su relación con la <strong>resistencia eléctrica</strong>. Para abordar estos problemas, es esencial comprender:</p><ul><li><strong>Eficiencia (\\(\\eta\\)):</strong> Se define como la relación entre la energía útil obtenida y la energía total suministrada, usualmente expresada en porcentaje. \\(\\eta = \\frac{\\text{Energía útil}}{\\text{Energía consumida}} \\times 100\\%\\). Un artefacto más eficiente convierte una mayor proporción de la energía consumida en el trabajo deseado y tiene menos pérdidas (generalmente en forma de calor o sonido no deseado).</li><li><strong>Relación Potencia-Resistencia:</strong> Para aparatos conectados a un voltaje constante (\\(V\\)), la potencia consumida (\\(P\\)) se relaciona con la resistencia aparente (\\(R\\)) mediante la fórmula \\(P = \\frac{V^2}{R}\\). Esto implica que un aparato con mayor potencia (mayor consumo) tiene una menor resistencia, y viceversa.</li><li><strong>Pérdidas de Energía:</strong> Las pérdidas de energía son la diferencia entre la energía consumida y la energía útil (\\(\\text{Pérdidas} = \\text{Energía consumida} - \\text{Energía útil}\\)). Estas pérdidas a menudo se disipan como calor.</li></ul><p>Estos conceptos son cruciales para entender cómo optimizar el consumo eléctrico y seleccionar aparatos más sostenibles.</p>",
+    "summaryKey": "ai-cat-1757280606562-2",
+    "problem_ids": [
+      "q-ai-cat-1757280606562-2-0",
+      "q-ai-cat-1757280606562-2-1",
+      "q-ai-cat-1757280606562-2-2",
+      "q-ai-cat-1757280606562-2-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1757280606562-3",
+    "title": "Análisis Avanzado de Circuitos y Carga",
+    "description": "<p>Esta sección final integra múltiples conceptos para resolver problemas complejos de electricidad domiciliaria, exigiendo la aplicación combinada de principios físicos. Los temas clave incluyen:</p><ul><li><strong>Trabajo Mecánico y Energía Eléctrica:</strong> Para levantar una carga, se realiza un trabajo mecánico (\\(W = F \\times d = mgh\\)). Si un aparato eléctrico realiza este trabajo, la energía eléctrica suministrada debe ser mayor debido a la eficiencia del aparato (\\(E_{suministrada} = \\frac{E_{útil}}{\\eta}\\)). Recuerde que \\(g\\) es la aceleración de la gravedad (\\(\\approx 9,8 \\text{ m/s}^2\\) o \\(10 \\text{ m/s}^2\\) si se especifica).</li><li><strong>Cálculo de Corriente Total:</strong> En un circuito domiciliario, los aparatos se conectan en paralelo. La potencia total consumida es la suma de las potencias individuales (\\(P_{total} = \\sum P_i\\)). La corriente total (\\(I_{total}\\)) se calcula utilizando la ley de potencia (\\(P = V \\times I\\)), por lo que \\(I_{total} = \\frac{P_{total}}{V}\\).</li><li><strong>Capacidad del Interruptor Automático:</strong> El interruptor automático tiene una corriente nominal máxima que puede soportar. Si la corriente total demandada por los aparatos conectados excede esta capacidad, el interruptor se disparará para proteger el circuito. Es fundamental que la corriente total de los aparatos no supere la capacidad del interruptor automático.</li><li><strong>Inducción Electromagnética:</strong> Este principio es fundamental en la generación de energía eléctrica. Implica que un campo magnético cambiante produce una corriente eléctrica (o viceversa). Muchas centrales eléctricas (nucleares, eólicas, hidroeléctricas, geotérmicas, térmicas) utilizan generadores que funcionan bajo este principio. Las centrales solares fotovoltaicas, en cambio, utilizan el efecto fotoeléctrico, no la inducción.</li></ul><p>Dominar estos conceptos permite evaluar escenarios complejos y asegurar instalaciones eléctricas seguras y eficientes.</p>",
+    "summaryKey": "ai-cat-1757280606562-3",
+    "problem_ids": [
+      "q-ai-cat-1757280606562-3-0",
+      "q-ai-cat-1757280606562-3-1",
+      "q-ai-cat-1757280606562-3-2",
+      "q-ai-cat-1757280606562-3-3"
+    ]
+  }
+];
+
+        const problemsById = {};
+        allProblemsData.forEach(p => { problemsById[p.id] = p; });
+        
+        let currentQuizProblems = [];
+        let currentCategory = null;
+        let completedCategories = JSON.parse(localStorage.getItem('completedQuizCategories')) || {};
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        const categorySelectionScreen = document.getElementById('category-selection-screen');
+        const categoryListEl = document.getElementById('category-list');
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const overallScoreEl = document.getElementById('overall-score');
+        const showFinalResultsBtn = document.getElementById('show-final-results-btn');
+        const quizWrapperEl = document.getElementById('quiz-wrapper');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const summaryContinueBtn = document.getElementById('summary-continue-btn');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const headerEl = document.getElementById('problem-header');
+        const questionEl = document.getElementById('question-container');
+        const graphEl = document.getElementById('graph-container');
+        const optionsEl = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const finalScreenEl = document.getElementById('final-screen');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        function renderCategoryScreen() {
+            categoryListEl.innerHTML = '';
+            let totalCompleted = 0;
+            let totalPossibleScore = 0;
+            let totalUserScore = 0;
+
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-item';
+                li.dataset.categoryId = cat.id;
+                
+                const catProgress = completedCategories[cat.id];
+                let progressHTML = '';
+                if(catProgress) {
+                    li.classList.add('completed');
+                    if (catProgress.total > 0) {
+                        progressHTML = `<div class="progress-info">Completado: ${catProgress.score}/${catProgress.total}</div>`;
+                    }
+                    totalCompleted++;
+                    totalUserScore += catProgress.score;
+                    totalPossibleScore += cat.problem_ids.length;
+                }
+
+                li.innerHTML = `<h3>${cat.title}</h3><p>${cat.description.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>${progressHTML}`;
+                li.onclick = () => {
+                    if (!li.classList.contains('completed')) {
+                        startCategory(cat.id);
+                    }
+                };
+                categoryListEl.appendChild(li);
+            });
+
+            if (Object.keys(completedCategories).length > 0) {
+                overallProgressContainer.classList.remove('hidden');
+                overallScoreEl.textContent = `Puntaje total: ${totalUserScore} de ${totalPossibleScore} correctas. Secciones completadas: ${totalCompleted} de ${categories.length}.`;
+            } else {
+                 overallProgressContainer.classList.add('hidden');
+            }
+
+            if (totalCompleted === categories.length && categories.length > 0) {
+                showFinalResultsBtn.classList.remove('hidden');
+            } else {
+                showFinalResultsBtn.classList.add('hidden');
+            }
+
+            quizWrapperEl.classList.add('hidden');
+            categorySelectionScreen.classList.remove('hidden');
+        }
+
+        function startCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) return;
+            
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            currentQuizProblems = currentCategory.problem_ids.map(id => problemsById[id]);
+            currentProblemIndex = 0;
+            score = 0;
+            
+            showSummary(currentCategory.id);
+        }
+
+        function showSummary(summaryKey) {
+            const summary = summaries[summaryKey];
+            if (!summary) {
+                 summaryContinueBtn.onclick(); return;
+            }
+            
+            const summaryTitleEl = document.getElementById('summary-title');
+            const keyConceptsEl = document.getElementById('summary-key-concepts');
+            const tipsListEl = document.getElementById('summary-tips-list');
+    
+            summaryTitleEl.textContent = `Preparación para: ${summary.title}`;
+            keyConceptsEl.innerHTML = summary.key_concepts_html;
+            
+            tipsListEl.innerHTML = '';
+            summary.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsListEl.appendChild(li);
+            });
+            
+            renderMath();
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.add('hidden');
+            summaryContainerEl.classList.remove('hidden');
+        }
+
+        summaryContinueBtn.onclick = () => {
+            summaryContainerEl.classList.add('hidden');
+            if (currentQuizProblems && currentQuizProblems.length > 0) {
+                quizContainerEl.classList.remove('hidden');
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function renderProblem(index) {
+            optionsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextButton.classList.remove('visible');
+            graphEl.innerHTML = '';
+            optionsEl.className = '';
+
+            const problem = currentQuizProblems[index];
+            if (!problem) {
+                console.error("Could not find problem for index:", index, "in category:", currentCategory.title);
+                questionEl.innerHTML = "Error: No se pudo cargar la pregunta. Verifique que los datos sean correctos.";
+                return;
+            }
+
+            headerEl.textContent = `Pregunta ${index + 1} de ${currentQuizProblems.length}`;
+            questionEl.innerHTML = problem.text;
+            progressBar.style.width = `${((index) / currentQuizProblems.length) * 100}%`;
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            
+            if (problem.diagram) {
+                graphEl.style.display = 'block';
+                graphEl.innerHTML = renderDiagram(problem.diagram);
+            } else {
+                graphEl.style.display = 'none';
+            }
+            
+            const optionsHaveDiagrams = problem.options.some(opt => opt.diagram);
+
+            if (optionsHaveDiagrams) {
+                 optionsEl.className = 'options-grid-with-graphs';
+                 problem.options.forEach((opt, i) => createOptionBlock(opt, i));
+            } else {
+                 problem.options.forEach((opt, i) => createOptionButton(opt, i));
+            }
+            renderMath();
+        }
+        
+        function createOptionButton(option, index) {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.dataset.index = index;
+            button.innerHTML = `<span class="label">${String.fromCharCode(65 + index)})</span> <span class="value">${option.text || ''}</span>`;
+            button.onclick = handleOptionClick;
+            optionsEl.appendChild(button);
+        }
+        
+        function createOptionBlock(option, index) {
+            const optionBlock = document.createElement('div');
+            optionBlock.className = 'option-block-graph';
+            optionBlock.dataset.index = index;
+            optionBlock.onclick = handleOptionClick;
+            let diagramHTML = option.diagram ? `<div class="option-graph-canvas-container">${renderDiagram(option.diagram)}</div>` : '';
+            optionBlock.innerHTML = `<div class="label">${String.fromCharCode(65 + index)}) ${option.text || ''}</div> ${diagramHTML}`;
+            optionsEl.appendChild(optionBlock);
+        }
+
+        function handleOptionClick(event) {
+            const problem = currentQuizProblems[currentProblemIndex];
+            const selectedIndex = parseInt(event.currentTarget.dataset.index, 10);
+            const correctIndex = problem.correct;
+            
+            const correctButton = document.querySelector(`[data-index="${correctIndex}"]`);
+            if (correctButton) correctButton.classList.add('correct');
+            
+            let isAnswerCorrect = false;
+            const selectedButton = event.currentTarget;
+            if (selectedIndex === correctIndex) {
+                score++;
+                isAnswerCorrect = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            document.querySelectorAll('.option-button, .option-block-graph').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; });
+            progressBar.style.width = `${((currentProblemIndex + 1) / currentQuizProblems.length) * 100}%`;
+            
+            feedbackEl.className = isAnswerCorrect ? 'feedback-container correct' : 'feedback-container incorrect';
+            const feedbackTitle = isAnswerCorrect ? `<div id="feedback-title">${icons.check} Correcto</div>` : `<div id="feedback-title">${icons.x} Incorrecto</div>`;
+            feedbackEl.innerHTML = `${feedbackTitle}${problem.explanation}`;
+            
+            renderMath();
+            feedbackEl.style.display = 'block';
+            if (currentProblemIndex < currentQuizProblems.length - 1) { nextButton.textContent = 'Siguiente →'; } 
+            else { nextButton.textContent = 'Finalizar Sección'; }
+            nextButton.classList.add('visible');
+        }
+
+        nextButton.onclick = () => {
+            currentProblemIndex++;
+            if (currentProblemIndex < currentQuizProblems.length) {
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function endOfCategory() {
+            completedCategories[currentCategory.id] = {
+                score: score,
+                total: currentQuizProblems.length
+            };
+            localStorage.setItem('completedQuizCategories', JSON.stringify(completedCategories));
+            
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            const percentage = currentQuizProblems.length > 0 ? Math.round((score / currentQuizProblems.length) * 100) : 100;
+            document.getElementById('final-title').textContent = `Sección Completada: ${currentCategory.title}`;
+            document.getElementById('final-message').textContent = currentQuizProblems.length > 0 ? `¡Gran trabajo! Has completado esta sección.` : `¡Concepto explorado! Ahora puedes continuar con la siguiente sección.`;
+            document.getElementById('final-score').textContent = currentQuizProblems.length > 0 ? `${score} / ${currentQuizProblems.length}` : '✔';
+            const finalPercentageEl = document.getElementById('final-percentage');
+            if (currentQuizProblems.length > 0) {
+                finalPercentageEl.textContent = `(${percentage}%)`;
+                finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            } else {
+                finalPercentageEl.textContent = '';
+            }
+            backToMenuBtn.textContent = 'Volver al Menú';
+            backToMenuBtn.onclick = () => {
+                finalScreenEl.classList.add('hidden');
+                renderCategoryScreen();
+            };
+        }
+        
+        showFinalResultsBtn.onclick = () => {
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            summaryContainerEl.classList.add('hidden');
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            let totalScore = 0;
+            let totalProblems = 0;
+            Object.values(completedCategories).forEach(cat => {
+                totalScore += cat.score;
+                if (cat.total > 0) {
+                    totalProblems += cat.total;
+                }
+            });
+
+            const percentage = totalProblems > 0 ? Math.round((totalScore / totalProblems) * 100) : 0;
+            document.getElementById('final-title').textContent = '¡Resumen Final del Desafío!';
+            document.getElementById('final-message').textContent = '¡Felicidades! Has completado todos los temas. Este es tu rendimiento general.';
+            document.getElementById('final-score').textContent = `${totalScore} / ${totalProblems}`;
+            const finalPercentageEl = document.getElementById('final-percentage');
+            finalPercentageEl.textContent = `(${percentage}%)`;
+            finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            backToMenuBtn.textContent = 'Reiniciar Desafío';
+            backToMenuBtn.onclick = () => {
+                localStorage.removeItem('completedQuizCategories');
+                window.location.reload();
+            };
+        };
+        
+        renderCategoryScreen();
+        renderMath();
+    });
+    </script>
+</body>
+</html>
+  
